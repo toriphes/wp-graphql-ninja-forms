@@ -40,6 +40,45 @@ class Field_Model extends WPGQLModel {
 	}
 
 	/**
+	 * Returns a single raw field setting value formatted for GraphQL String fields.
+	 *
+	 * @param string $name Setting name.
+	 *
+	 * @return string|null
+	 */
+	public function get_setting_as_string( $name ) {
+		if ( ! is_string( $name ) || '' === $name ) {
+			return null;
+		}
+
+		return self::normalize_setting_value( $this->data->get_setting( $name ) );
+	}
+
+	/**
+	 * Normalizes a setting value to a GraphQL String-compatible value.
+	 *
+	 * @param mixed $value Setting value.
+	 *
+	 * @return string|null
+	 */
+	private static function normalize_setting_value( $value ) {
+		if ( null === $value ) {
+			return null;
+		}
+
+		if ( is_bool( $value ) ) {
+			return $value ? 'true' : 'false';
+		}
+
+		if ( is_scalar( $value ) ) {
+			return (string) $value;
+		}
+
+		$json = wp_json_encode( $value );
+		return false === $json ? null : $json;
+	}
+
+	/**
 	 * Initializes the field resolvers
 	 *
 	 * @return void
@@ -60,6 +99,33 @@ class Field_Model extends WPGQLModel {
 					return ! empty( $this->data->get_id() )
 						? Relay::toGlobalId( 'FormField', $this->data->get_id() )
 						: null;
+				},
+				'placeholder'     => function () {
+					$placeholder = $this->data->get_setting( 'placeholder' );
+					return is_scalar( $placeholder ) ? (string) $placeholder : null;
+				},
+				'descriptionText' => function () {
+					$description = $this->data->get_setting( 'desc_text' );
+
+					if ( is_scalar( $description ) ) {
+						return (string) $description;
+					}
+
+					$description = $this->data->get_setting( 'description' );
+
+					if ( is_scalar( $description ) ) {
+						return (string) $description;
+					}
+
+					if ( is_array( $description ) && isset( $description['desc_text'] ) && is_scalar( $description['desc_text'] ) ) {
+						return (string) $description['desc_text'];
+					}
+
+					return null;
+				},
+				'settingsJson'   => function () {
+					$json = wp_json_encode( $this->data->get_settings() );
+					return false === $json ? null : $json;
 				},
 			];
 

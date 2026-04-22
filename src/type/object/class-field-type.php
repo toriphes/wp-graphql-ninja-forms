@@ -13,6 +13,7 @@ namespace WPGraphQL\NinjaForms\Type\WPObject;
 use GraphQL\Error\UserError;
 use GraphQLRelay\Relay;
 use WPGraphQL\AppContext;
+use WPGraphQL\NinjaForms\Model\Field_Model;
 
 use WPGraphQL\NinjaForms\Utils\NF_Mapper;
 
@@ -33,8 +34,8 @@ class Field_Type {
 			$type_name = ucfirst( $field->get_name() ) . 'Field';
 
 			$fields = array_merge(
-				self::get_common_fields(),
-				NF_Mapper::get_fields( $field->get_settings(), $type_name )
+				NF_Mapper::get_fields( $field->get_settings(), $type_name ),
+				self::get_common_fields()
 			);
 
 			register_graphql_object_type(
@@ -145,6 +146,32 @@ class Field_Type {
 				'type'        => 'String',
 				'description' => __( 'Label of the field', 'wp-graphql-ninja-forms' ),
 			],
+			'placeholder'            => [
+				'type'        => 'String',
+				'description' => __( 'Placeholder text of the field', 'wp-graphql-ninja-forms' ),
+			],
+			'descriptionText'        => [
+				'type'        => 'String',
+				'description' => __( 'Description/help text of the field', 'wp-graphql-ninja-forms' ),
+			],
+			'settingsJson'           => [
+				'type'        => 'String',
+				'description' => __( 'All raw field settings encoded as JSON', 'wp-graphql-ninja-forms' ),
+			],
+			'setting'                => [
+				'type'        => 'String',
+				'description' => __( 'Returns a raw field setting by key', 'wp-graphql-ninja-forms' ),
+				'args'        => [
+					'name' => [
+						'type'        => 'String',
+						'description' => __( 'Raw Ninja Forms setting key (for example: placeholder, desc_text, default)', 'wp-graphql-ninja-forms' ),
+					],
+				],
+				'resolve'     => function ( Field_Model $model, array $args ) {
+					$name = isset( $args['name'] ) ? $args['name'] : '';
+					return $model->get_setting_as_string( $name );
+				},
+			],
 			'key'                    => [
 				'type'        => 'String',
 				'description' => __( 'Key of the field', 'wp-graphql-ninja-forms' ),
@@ -182,7 +209,7 @@ class Field_Type {
 				'description' => __( 'The field is required?', 'wp-graphql-ninja-forms' ),
 			],
 			'labelPos'               => [
-				'type'        => 'String',
+				'type'        => 'FieldLabelPosEnum',
 				'description' => __( 'Position of the label', 'wp-graphql-ninja-forms' ),
 			],
 			'personallyIdentifiable' => [

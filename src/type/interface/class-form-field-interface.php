@@ -28,6 +28,7 @@ class Form_Field_Interface {
 		register_graphql_interface_type(
 			'FormField',
 			[
+				'interfaces'  => [ 'Node' ],
 				'description' => __( 'Action object', 'wp-graphql-ninja-forms' ),
 				'fields'      => [
 					'id'                     => [
@@ -45,6 +46,32 @@ class Form_Field_Interface {
 					'label'                  => [
 						'type'        => 'String',
 						'description' => __( 'Label of the field', 'wp-graphql-ninja-forms' ),
+					],
+					'placeholder'            => [
+						'type'        => 'String',
+						'description' => __( 'Placeholder text of the field', 'wp-graphql-ninja-forms' ),
+					],
+					'descriptionText'        => [
+						'type'        => 'String',
+						'description' => __( 'Description/help text of the field', 'wp-graphql-ninja-forms' ),
+					],
+					'settingsJson'           => [
+						'type'        => 'String',
+						'description' => __( 'All raw field settings encoded as JSON', 'wp-graphql-ninja-forms' ),
+					],
+					'setting'                => [
+						'type'        => 'String',
+						'description' => __( 'Returns a raw field setting by key', 'wp-graphql-ninja-forms' ),
+						'args'        => [
+							'name' => [
+								'type'        => 'String',
+								'description' => __( 'Raw Ninja Forms setting key (for example: placeholder, desc_text, default)', 'wp-graphql-ninja-forms' ),
+							],
+						],
+						'resolve'     => function ( Field_Model $model, array $args ) {
+							$name = isset( $args['name'] ) ? $args['name'] : '';
+							return $model->get_setting_as_string( $name );
+						},
 					],
 					'key'                    => [
 						'type'        => 'String',
